@@ -15,7 +15,7 @@ cd "$(dirname "$0")/../.."
 : "${SYSTEM:=userland/system.apfs}"
 : "${EXTRA_ARGS:=}"
 
-BASE="hv_wdt_pet=1 cpus=4 bootcpu=5 adreno8=23 adreno8_keep=1 adreno8_return=0 adreno8_secure_preflight=4 metal=1 ca_metallib=/redwood/share/metallib/QuartzCore-default.metallib fb_hz=120 gpu_recover=1 synaptics=1 buttons_pin=0x18d buttons_swap=1 buttons=1 gl=1 batt_dsp=4 usb_live=1 batt_dsp_wait=20 adsp=1 adsp_adopt=1 adsp_smem=0x81d00000 adsp_smemwhole=1 adsp_keepvotes=1 adsp_gicmask=1 adsp_noipcc=1 adsp_bw=1 adsp_mem=0x9ee00000 adsp_size=0x5080000 lowdma=0x00000000cbfd9000 lowdma_mb=64"
+BASE="hv_wdt_pet=1 cpus=4 bootcpu=5 adreno8=23 adreno8_keep=1 adreno8_return=0 adreno8_secure_preflight=4 metal=1 ca_metallib=/redwood/share/metallib/QuartzCore-default.metallib fb_hz=120 gpu_recover=1 synaptics=1 buttons_pin=0x18d buttons_swap=1 buttons=1 gl=1 batt_dsp=4 usb_live=1 batt_dsp_wait=20 adsp=1 adsp_adopt=1 adsp_smem=0x81d00000 adsp_smemwhole=1 adsp_keepvotes=1 adsp_gicmask=1 adsp_noipcc=1 adsp_bw=1 adsp_mem=0x9ee00000 adsp_size=0x5080000 lowdma=0x00000000c9c74000 lowdma_mb=64"
 
 echo "== 1. the phone recovers in Android (75 s or more after a hard reset)"
 adb wait-for-device

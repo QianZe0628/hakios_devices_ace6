@@ -1,6 +1,51 @@
-# HakiOS for the OnePlus 13 (dodge)
+# HakiOS for the OnePlus Ace 6 (`PLQ110` / `OP6113L1` / `ktm`)
 
-A [HakiOS](https://github.com/oosexgang/hakios-xnu-kernel) device repository: everything the
+A [HakiOS](https://github.com/oosexgang/hakios-xnu-kernel) device port for the **OnePlus Ace 6** (`PLQ110` / `ktm`, Qualcomm SM8750 `"sun"`, Snapdragon 8 Elite, `AA605` `1272×2800` OLED), adapted from [`wuxianlin/hakios_devices_dodge`](https://github.com/wuxianlin/hakios_devices_dodge) (OnePlus 13 `dodge`) with memory map cross-checks from [`xiaoan919/UniXNU-ace6`](https://github.com/xiaoan919/UniXNU-ace6).
+
+**Zero Android partition flashing**: iOS 16.5 (`20F66`) boots entirely from RAM via `fastboot boot boot.img`. Holding the Power button for ~10 seconds always returns cleanly to Android.
+
+<p align="center">
+  <img src="docs/ace6-ios16.5-screenshot.png" alt="iOS 16.5 running on OnePlus Ace 6 (1272x2800)" width="320">
+</p>
+
+## OnePlus Ace 6 Stage 1 Status (Verified on Real Hardware `PLQ110`)
+
+See [PORTING_NOTES_ACE6.md](PORTING_NOTES_ACE6.md) for the complete hardware diff vs OnePlus 13 (`dodge`).
+
+| Subsystem | Status | Notes |
+|---|---|---|
+| UEFI + Boot DTB | **Works** | Mu-Silicium UEFI patched for `1272×2800` GOP + Ace 6 `MemoryMapLib.c` (`DBI_Dump 0xB81C0000+0x05770000`, `DXE_Heap 0xBE360000+0x16AC3000`, avoiding `gunyah_hyp_region1@bd930000` & `hwfence-shmem@d4e23000`) + Ace 6 `uefi/ace6.dtb` (`qcom,board-id = 0x50008, 0x0`) |
+| Display & Brightness | **Works** | Native `1272×2800` (`0xFC800000`) + `/dev/brightness` DCS51 (`AA605` panel, `0xdbb = 3515` normal max) |
+| GPU (Adreno 830) | **Works** | Mesa 26 hardware GL (`adreno8=23 gl=1 metal=1`), ~`1.3 ms/frame`, 0 GL errors |
+| Touch (Synaptics S3910) | **Works** | Bit-banged SPI GPIO 48–51, `ldob4`, AVDD patched to `pm8550ve@8` GPIO 3 (`ppid 0x88a`), verified 5,600+ reports / 0 bad frames |
+| Buttons | **Works** | Power + Volume Up/Down (`buttons_pin=0x18d buttons_swap=1`) |
+| UFS Fast Load & Data Volume | **Works** | `system-create.sh` loads 2.4 GB `system.apfs` from UFS 4.0 in **1 s**; optional `/private/var` persistence via `data-create.sh` |
+| ADSP / Battery / Iris VPU | **Partial** | Real Ace 6 ADSP (`adsp_size=0x5080000`), GPU, and VPU (`vpu35_4v.mbn`) firmware; PMIC GLINK online (OPlus OEM gauge parsing still Stage 2) |
+| Wi-Fi (`kiwi_v2` `17cb:1107`) | **TODO (Stage 2)** | Ace 6 uses WCN7850 `kiwi_v2` (`17cb:1107`) instead of `dodge`'s `peach` (`17cb:110e`); skipped by default in `hackios.py` |
+| Speakers (`tfa98xx`), BT, Haptics | **TODO (Stage 2)** | Ace 6 uses dual NXP `tfa98xx` (`0x34`/`0x35`), `hv-haptics` `5882 us / 1260 mV`; disabled in Stage 1 `device-args` for safe boot |
+
+## Quick Start (Release Zip)
+
+Requires: Unlocked bootloader, Python 3, and Android `platform-tools` (`adb` + `fastboot`).
+
+```bash
+# Option 1 (Recommended if rooted — avoids slow USB 2.0 2.4 GB upload / watchdog timeout):
+./system-create.sh                      # once per build: pins system.apfs to /data/hakios/system (removable via ./system-delete.sh)
+python3 hackios.py boot
+SYS=system.map python3 hackios.py ramdisk   # loads 2.4 GB from UFS in ~1 s
+SECS=1800 STAY=1 python3 hackios.py run
+
+# Option 2 (Pure USB RAM-only — requires fast USB 3.0 connection):
+./run.sh
+```
+
+> **Note**: Cold-reboot (hold Power ~10 s) between runs; TrustZone locks the ADSP region after the first kernel run until a hardware reset.
+
+---
+
+## Upstream OnePlus 13 (`dodge`) Reference Documentation
+
+A [HakiOS](https://github.com/oosexgang/hakios-xnu-kernel) device repository (internal target name `dodge` is preserved for upstream build/patch compatibility): everything the
 OnePlus 13 (dodge, Qualcomm SM8750 "sun", Snapdragon 8 Elite) needs to boot and run unmodified
 iOS 16.5 — its own kernel drivers, its SoC family's layer, its UEFI platform, its firmware, and
 two patches against the common repository. Nothing is flashed: the system boots over `fastboot
@@ -12,7 +57,7 @@ which this repository does not modify beyond what `patches/` carries -- one patc
 `patches/kernel-common.patch` for the common tree, `patches/xnu.patch` for Apple's XNU tree.
 `tools/hakios-device.py sync` in the common tree clones this into `devices/dodge/`.
 
-## Status
+### Upstream `dodge` Status Reference
 
 Seen working on the phone, November 2026 (one line per area, the same words as `device.conf`):
 
